@@ -9,8 +9,8 @@ import (
 	"sync"
 	"testing"
 
-	daikin "github.com/thkukuk/daikin-gomod/api"
 	"github.com/thkukuk/daikin-ac-webui/internal/config"
+	daikin "github.com/thkukuk/daikin-gomod/api"
 )
 
 // fakeUnit stubs a Daikin unit's HTTP/CSV API well enough to exercise Pool's

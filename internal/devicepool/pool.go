@@ -14,8 +14,8 @@ import (
 	"sync"
 	"time"
 
-	daikin "github.com/thkukuk/daikin-gomod/api"
 	"github.com/thkukuk/daikin-ac-webui/internal/config"
+	daikin "github.com/thkukuk/daikin-gomod/api"
 )
 
 // ErrNotFound is returned by Pool methods when no device matches the given id.
