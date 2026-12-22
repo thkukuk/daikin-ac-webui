@@ -1,0 +1,70 @@
+{{define "device_card"}}
+<div id="{{.DomID}}" class="device-card"
+     hx-get="/devices/{{.Address}}/fragment"
+     hx-trigger="every 15s"
+     hx-swap="outerHTML">
+  <h2>{{.Name}}</h2>
+
+  {{if .Err}}
+    <p class="error">Unreachable: {{.Err}}</p>
+  {{else if not .Control}}
+    <p class="loading">Loading&hellip;</p>
+  {{else}}
+    <p class="status">
+      {{.Control.Power.String}} &middot; {{.Control.Mode.String}} &middot; Fan {{.Control.Fan.String}}
+    </p>
+    {{if .Sensor}}
+    <p class="sensors">
+      Inside {{.Sensor.HomeTemperature.String}}&deg;C / {{.Sensor.Humidity.String}}%
+      &middot; Outside {{.Sensor.OutsideTemperature.String}}&deg;C
+    </p>
+    {{end}}
+    {{if .Power}}
+    <p class="power-usage">
+      Today: {{.Power.DayCool.String}} kWh cool / {{.Power.DayHeat.String}} kWh heat
+    </p>
+    {{end}}
+
+    <button
+        hx-post="/devices/{{.Address}}/power"
+        hx-vals='{"state":"{{if isOn .Control}}off{{else}}on{{end}}"}'
+        hx-target="#{{.DomID}}"
+        hx-swap="outerHTML">
+      {{if isOn .Control}}Turn off{{else}}Turn on{{end}}
+    </button>
+
+    <form class="controls"
+          hx-post="/devices/{{.Address}}/control"
+          hx-target="#{{.DomID}}"
+          hx-swap="outerHTML">
+      <label>Temp &deg;C
+        <input type="number" name="temperature" step="0.5" value="{{.Control.Temperature.String}}">
+      </label>
+
+      <label>Mode
+        <select name="mode">
+          <option value="0" {{if modeSelected .Control "0"}}selected{{end}}>Auto</option>
+          <option value="2" {{if modeSelected .Control "2"}}selected{{end}}>Dehumidify</option>
+          <option value="3" {{if modeSelected .Control "3"}}selected{{end}}>Cool</option>
+          <option value="4" {{if modeSelected .Control "4"}}selected{{end}}>Heat</option>
+          <option value="6" {{if modeSelected .Control "6"}}selected{{end}}>Fan</option>
+        </select>
+      </label>
+
+      <label>Fan
+        <select name="fan">
+          <option value="A" {{if fanSelected .Control "A"}}selected{{end}}>Auto</option>
+          <option value="B" {{if fanSelected .Control "B"}}selected{{end}}>Silent</option>
+          <option value="3" {{if fanSelected .Control "3"}}selected{{end}}>1</option>
+          <option value="4" {{if fanSelected .Control "4"}}selected{{end}}>2</option>
+          <option value="5" {{if fanSelected .Control "5"}}selected{{end}}>3</option>
+          <option value="6" {{if fanSelected .Control "6"}}selected{{end}}>4</option>
+          <option value="7" {{if fanSelected .Control "7"}}selected{{end}}>5</option>
+        </select>
+      </label>
+
+      <button type="submit">Apply</button>
+    </form>
+  {{end}}
+</div>
+{{end}}

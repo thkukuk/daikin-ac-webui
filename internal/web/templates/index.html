@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>daikin-ui</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/htmx.min.js"></script>
+</head>
+<body hx-headers='{"X-CSRF-Token":"{{.CSRFToken}}"}'>
+  <header>
+    <h1>daikin-ui</h1>
+    <button hx-post="/logout">Log out</button>
+  </header>
+  <main id="devices">
+    {{range .Devices}}
+      {{template "device_card" .}}
+    {{else}}
+      <p>No devices configured or discovered yet.</p>
+    {{end}}
+  </main>
+</body>
+</html>

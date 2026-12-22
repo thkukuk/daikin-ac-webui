@@ -1,0 +1,29 @@
+# Example configuration for daikin-ac-webui. Install as /etc/daikin-ac-webui/config.yaml.
+
+# Address:port to listen on.
+listen: ":8443"
+
+tls:
+  # Generate a self-signed pair with: daikin-ac-webui gencert --host <hostname-or-ip>
+  cert: /etc/daikin-ac-webui/cert.pem
+  key: /etc/daikin-ac-webui/key.pem
+
+auth:
+  username: admin
+  # Generate with: daikin-ac-webui genpasswd
+  passwordHash: ""
+
+# Statically configured units, merged with anything found via discovery
+# below. Address is the unit's Wifi module IP address.
+devices: []
+#  - name: "Living Room"
+#    address: 192.168.1.50
+
+discovery:
+  # Probe the local network via UDP broadcast for units not listed above.
+  enabled: true
+  # Network interface to broadcast on. Leave empty to use all interfaces.
+  interface: ""
+
+# How often to re-query each unit's status, in seconds.
+pollIntervalSeconds: 15

@@ -1,0 +1,15 @@
+[Unit]
+Description=Web UI for Daikin air conditioners
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/daikin-ac-webui --config /etc/daikin-ac-webui/config.yaml
+Restart=on-failure
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+ReadOnlyPaths=/etc/daikin-ac-webui
+
+[Install]
+WantedBy=multi-user.target
