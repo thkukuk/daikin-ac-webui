@@ -20,6 +20,7 @@ import (
 	"github.com/thkukuk/daikin-ac-webui/internal/certgen"
 	"github.com/thkukuk/daikin-ac-webui/internal/config"
 	"github.com/thkukuk/daikin-ac-webui/internal/devicepool"
+	"github.com/thkukuk/daikin-ac-webui/internal/logging"
 	"github.com/thkukuk/daikin-ac-webui/internal/server"
 	"github.com/thkukuk/daikin-ac-webui/internal/version"
 	"github.com/thkukuk/daikin-ac-webui/internal/web"
@@ -62,7 +63,7 @@ func setupLogging() {
 	case quiet:
 		level = slog.LevelWarn
 	}
-	slog.SetDefault(slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: level})))
+	logging.Setup(level)
 }
 
 func runServe(cmd *cobra.Command, args []string) error {
@@ -83,12 +84,12 @@ func runServe(cmd *cobra.Command, args []string) error {
 
 	authn := auth.New(cfg.Auth.Username, cfg.Auth.PasswordHash)
 
-	handlers, err := web.New(pool, authn)
+	handlers, err := web.New(pool, authn, cfg.BasePath)
 	if err != nil {
 		return fmt.Errorf("initializing web handlers: %w", err)
 	}
 
-	srv, err := server.New(cfg, handlers.Mux())
+	srv, err := server.New(cfg, handlers.Handler())
 	if err != nil {
 		return fmt.Errorf("initializing server: %w", err)
 	}
@@ -100,7 +101,7 @@ func runServe(cmd *cobra.Command, args []string) error {
 
 	errCh := make(chan error, 1)
 	go func() {
-		slog.Info("daikin-ac-webui starting", "listen", cfg.Listen, "version", version.Version)
+		slog.Info("daikin-ac-webui starting", "listen", cfg.Listen, "basePath", cfg.BasePath, "version", version.Version)
 		errCh <- srv.ListenAndServe()
 	}()
 

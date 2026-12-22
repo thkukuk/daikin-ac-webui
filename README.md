@@ -31,6 +31,20 @@ self-signed one (browsers will show a one-time trust warning for it):
 $ daikin-ac-webui gencert --host daikin.example.lan --host 192.168.1.10
 ```
 
+### Running behind a reverse proxy
+
+To make the UI reachable below a subpath of a reverse proxy, e.g.
+`https://proxy.example.com/daikin/`, set `basePath: /daikin`. The proxy may
+forward the full path or strip the prefix. With
+[mws](https://github.com/thkukuk/mws) this looks like:
+
+```yaml
+revproxy:
+  - urlpath: /daikin/
+    target: https://daikin-ac-webui:8443
+    stripprefix: true   # optional, both settings work
+```
+
 ## Build
 
 ```console

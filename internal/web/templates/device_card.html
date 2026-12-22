@@ -1,6 +1,6 @@
 {{define "device_card"}}
 <div id="{{.DomID}}" class="device-card"
-     hx-get="/devices/{{.Address}}/fragment"
+     hx-get="{{url "/devices/"}}{{.Address}}/fragment"
      hx-trigger="every 15s"
      hx-swap="outerHTML">
   <h2>{{.Name}}</h2>
@@ -26,7 +26,7 @@
     {{end}}
 
     <button
-        hx-post="/devices/{{.Address}}/power"
+        hx-post="{{url "/devices/"}}{{.Address}}/power"
         hx-vals='{"state":"{{if isOn .Control}}off{{else}}on{{end}}"}'
         hx-target="#{{.DomID}}"
         hx-swap="outerHTML">
@@ -34,7 +34,7 @@
     </button>
 
     <form class="controls"
-          hx-post="/devices/{{.Address}}/control"
+          hx-post="{{url "/devices/"}}{{.Address}}/control"
           hx-target="#{{.DomID}}"
           hx-swap="outerHTML">
       <label>Temp &deg;C

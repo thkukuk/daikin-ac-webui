@@ -15,11 +15,11 @@ func NewCSRFToken() (string, error) {
 }
 
 // SetCSRFCookie attaches the CSRF cookie to the response.
-func SetCSRFCookie(w http.ResponseWriter, token string) {
+func SetCSRFCookie(w http.ResponseWriter, token, basePath string) {
 	http.SetCookie(w, &http.Cookie{
 		Name:     csrfCookieName,
 		Value:    token,
-		Path:     "/",
+		Path:     cookiePath(basePath),
 		HttpOnly: false,
 		Secure:   true,
 		SameSite: http.SameSiteStrictMode,
@@ -28,11 +28,11 @@ func SetCSRFCookie(w http.ResponseWriter, token string) {
 }
 
 // ClearCSRFCookie expires the CSRF cookie (logout).
-func ClearCSRFCookie(w http.ResponseWriter) {
+func ClearCSRFCookie(w http.ResponseWriter, basePath string) {
 	http.SetCookie(w, &http.Cookie{
 		Name:     csrfCookieName,
 		Value:    "",
-		Path:     "/",
+		Path:     cookiePath(basePath),
 		HttpOnly: false,
 		Secure:   true,
 		SameSite: http.SameSiteStrictMode,

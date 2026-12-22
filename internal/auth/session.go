@@ -182,12 +182,20 @@ func (a *Authenticator) DeleteSession(token string) {
 	delete(a.sessions, token)
 }
 
-// SetSessionCookie attaches a session cookie for token to the response.
-func SetSessionCookie(w http.ResponseWriter, token string) {
+// cookiePath returns the cookie Path attribute for the given base path, so
+// cookies are only sent to this application when it's served below a
+// subpath of a shared reverse proxy host.
+func cookiePath(basePath string) string {
+	return basePath + "/"
+}
+
+// SetSessionCookie attaches a session cookie for token, scoped to basePath,
+// to the response.
+func SetSessionCookie(w http.ResponseWriter, token, basePath string) {
 	http.SetCookie(w, &http.Cookie{
 		Name:     sessionCookieName,
 		Value:    token,
-		Path:     "/",
+		Path:     cookiePath(basePath),
 		HttpOnly: true,
 		Secure:   true,
 		SameSite: http.SameSiteStrictMode,
@@ -196,11 +204,11 @@ func SetSessionCookie(w http.ResponseWriter, token string) {
 }
 
 // ClearSessionCookie expires the session cookie (logout).
-func ClearSessionCookie(w http.ResponseWriter) {
+func ClearSessionCookie(w http.ResponseWriter, basePath string) {
 	http.SetCookie(w, &http.Cookie{
 		Name:     sessionCookieName,
 		Value:    "",
-		Path:     "/",
+		Path:     cookiePath(basePath),
 		HttpOnly: true,
 		Secure:   true,
 		SameSite: http.SameSiteStrictMode,

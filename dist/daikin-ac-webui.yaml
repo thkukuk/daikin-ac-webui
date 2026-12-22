@@ -3,6 +3,12 @@
 # Address:port to listen on.
 listen: ":8443"
 
+# URL path prefix when served below a subpath of a reverse proxy, e.g.
+# "/daikin" for https://proxy.example.com/daikin/. All links, redirects and
+# cookie paths are generated below it. Requests are accepted with or without
+# the prefix, so the proxy may forward the full path or strip it.
+#basePath: /daikin
+
 tls:
   # Generate a self-signed pair with: daikin-ac-webui gencert --host <hostname-or-ip>
   cert: /etc/daikin-ac-webui/cert.pem

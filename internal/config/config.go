@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"strings"
 
 	"gopkg.in/yaml.v3"
 )
@@ -37,6 +38,7 @@ type Discovery struct {
 // Config is daikin-ac-webui's full runtime configuration.
 type Config struct {
 	Listen              string    `yaml:"listen"`
+	BasePath            string    `yaml:"basePath,omitempty"`
 	TLS                 TLS       `yaml:"tls"`
 	Auth                Auth      `yaml:"auth"`
 	Devices             []Device  `yaml:"devices,omitempty"`
@@ -84,5 +86,25 @@ func (c *Config) Validate() error {
 	if len(c.Devices) == 0 && !c.Discovery.Enabled {
 		return errors.New("no devices configured and discovery is disabled")
 	}
+	bp, err := NormalizeBasePath(c.BasePath)
+	if err != nil {
+		return err
+	}
+	c.BasePath = bp
 	return nil
+}
+
+// NormalizeBasePath turns a user supplied URL path prefix (e.g. "daikin",
+// "/daikin" or "/daikin/") into the canonical form "/daikin" used to build
+// URLs. The root path ("", "/") normalizes to "".
+func NormalizeBasePath(p string) (string, error) {
+	p = strings.TrimSpace(p)
+	if strings.ContainsAny(p, "?#%\\\"'<> \t\r\n") || strings.Contains(p, "//") || strings.Contains(p, "..") {
+		return "", fmt.Errorf("invalid basePath %q", p)
+	}
+	p = strings.Trim(p, "/")
+	if p == "" {
+		return "", nil
+	}
+	return "/" + p, nil
 }

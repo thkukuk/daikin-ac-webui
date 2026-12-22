@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>daikin-webui &mdash; log in</title>
-  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="{{url "/static/style.css"}}">
 </head>
 <body>
   <main class="login">
     <h1>daikin-webui</h1>
-    <form method="post" action="/login">
+    <form method="post" action="{{url "/login"}}">
       {{if .Error}}<p class="error">{{.Error}}</p>{{end}}
       <label>Username
         <input type="text" name="username" autocomplete="username" required autofocus>

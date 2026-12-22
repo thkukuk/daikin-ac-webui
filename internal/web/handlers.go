@@ -51,16 +51,16 @@ func (h *Handlers) login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	auth.SetSessionCookie(w, token)
-	auth.SetCSRFCookie(w, csrfToken)
-	http.Redirect(w, r, "/", http.StatusSeeOther)
+	auth.SetSessionCookie(w, token, h.basePath)
+	auth.SetCSRFCookie(w, csrfToken, h.basePath)
+	http.Redirect(w, r, h.url("/"), http.StatusSeeOther)
 }
 
 func (h *Handlers) logout(w http.ResponseWriter, r *http.Request) {
 	h.auth.DeleteSession(auth.SessionToken(r))
-	auth.ClearSessionCookie(w)
-	auth.ClearCSRFCookie(w)
-	w.Header().Set("HX-Redirect", "/login")
+	auth.ClearSessionCookie(w, h.basePath)
+	auth.ClearCSRFCookie(w, h.basePath)
+	w.Header().Set("HX-Redirect", h.url("/login"))
 }
 
 type pageData struct {

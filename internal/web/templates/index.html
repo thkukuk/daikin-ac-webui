@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>daikin-ui</title>
-  <link rel="stylesheet" href="/static/style.css">
-  <script src="/static/htmx.min.js"></script>
+  <link rel="stylesheet" href="{{url "/static/style.css"}}">
+  <script src="{{url "/static/htmx.min.js"}}"></script>
 </head>
 <body hx-headers='{"X-CSRF-Token":"{{.CSRFToken}}"}'>
   <header>
     <h1>daikin-ui</h1>
-    <button hx-post="/logout">Log out</button>
+    <button hx-post="{{url "/logout"}}">Log out</button>
   </header>
   <main id="devices">
     {{range .Devices}}

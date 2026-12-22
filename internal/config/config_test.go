@@ -64,3 +64,20 @@ func TestValidateRequiresTLSAndAuth(t *testing.T) {
 		t.Fatal("expected error for missing TLS/auth config")
 	}
 }
+
+func TestNormalizeBasePath(t *testing.T) {
+	for in, want := range map[string]string{
+		"": "", "/": "", "daikin": "/daikin", "/daikin": "/daikin",
+		"/daikin/": "/daikin", "/home/daikin/": "/home/daikin",
+	} {
+		got, err := NormalizeBasePath(in)
+		if err != nil || got != want {
+			t.Errorf("NormalizeBasePath(%q) = %q, %v; want %q", in, got, err, want)
+		}
+	}
+	for _, in := range []string{"//evil.example", "/a/../b", "/a?b", "/a b", `/a"b`} {
+		if _, err := NormalizeBasePath(in); err == nil {
+			t.Errorf("NormalizeBasePath(%q): expected error", in)
+		}
+	}
+}
